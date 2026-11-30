@@ -14,10 +14,13 @@
     </form>
     <p id="message">Testing</p>
     <h2 class="subtitle">Gallery</h2>
-    <div class="gallery">
-        <div class="card">
-            <img src="{{url_for('static', filename='uploads/nyc.jpg')}}">
-        </div>
+    <div class="gallery" id="gallery">
+        {% for image in images%}
+            <div class="card" id="image-{{image.id}}">
+                <img src="{{url_for('static', filename='uploads/'+image.filename)}}">
+                <button class="btndelete" onclick="deleteimages">Delete</button>
+            </div>
+        {% endfor %}
     </div>
     <script src="{{url_for('static',filename='imguploader_script.js')}}"></script>
 </body>
