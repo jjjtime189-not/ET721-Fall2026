@@ -3,8 +3,9 @@ from flask import Flask, render_template, request, jsonify
 import mysql.connector
 from werkzeug.utils import secure_filename
 app = Flask(__name__)
-app.config['upload_folder'] = 'static/uploads'
-app.config['max_content_length'] = 16 * 1024 * 1024
+app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads')
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 allowed_extensions = {'png','jpg','jpeg','gif'}
 db_config = {
     'host':'localhost',
@@ -47,13 +48,17 @@ def upload_image():
 @app.route('/delete/<int:id>', methods=['DELETE'])
 def delete_images(id):
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute('SELECT filename FROM images WHERE id = %s',(id,))
-    image = cursor.fetchone()
-    cursor.execute('DELETE FROM images WHERE id = %s', (id,))
-    conn.commit()
-    cursor.close()
-    conn.close()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute('SELECT filename FROM images WHERE id = %s', (id,))
+        image = cursor.fetchone()
+        if image is None:
+            return jsonify({'error': 'Image not found'}), 404
+        cursor.execute('DELETE FROM images WHERE id = %s', (id,))
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
     filepath = os.path.join(app.config['UPLOAD_FOLDER'], image['filename'])
     if os.path.exists(filepath):
         os.remove(filepath)

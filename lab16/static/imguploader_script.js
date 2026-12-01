@@ -3,14 +3,14 @@ document.querySelector('#uploadForm').addEventListener('submit',
         e.preventDefault()
         const fileInput = document.querySelector('#imageInput')
         const message = document.querySelector('#message')
-        if(!fileInput.isDefaultNamespace.length){
-            message.computedStyleMap.color = 'red'
+        if(fileInput.files.length === 0){
+            message.style.color = 'red'
             message.innerHTML='<b>Please select an image</b>'
             return;
         }
         const formData = new FormData()
         formData.append('image', fileInput.files[0])
-        fetch('/upload_image', {
+        fetch('/upload', {
             method : 'POST',
             body : formData
         })

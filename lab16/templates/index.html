@@ -18,7 +18,7 @@
         {% for image in images%}
             <div class="card" id="image-{{image.id}}">
                 <img src="{{url_for('static', filename='uploads/'+image.filename)}}">
-                <button class="btndelete" onclick="deleteimages">Delete</button>
+                <button type="button" class="btndelete" onclick="deleteimage({{ image.id }})">Delete</button>
             </div>
         {% endfor %}
     </div>
