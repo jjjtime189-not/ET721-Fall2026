@@ -47,7 +47,7 @@ def signup():
         email = request.form['email']
         password = request.form['password' ]
         hashed_password = generate_password_hash(password)
-        conn = get_db_connection()
+        conn = get_db_connetion()
         cursor = conn. cursor()
         try:
             cursor.execute("INSERT INTO users (username, email, password) VALUES (%s, %s, %s)", (username, email, hashed_password))
